@@ -18,6 +18,55 @@ export function b2bOrder () {
     if (utils.isChallengeEnabled(challenges.rceChallenge) || utils.isChallengeEnabled(challenges.rceOccupyChallenge)) {
       const orderLinesData = body.orderLinesData || ''
       try {
+        const forbiddenPatterns = [
+          /constructor/i,
+          /prototype/i,
+          /__proto__/i,
+          /\bthis\b/i,
+          /\bprocess\b/i,
+          /\brequire\b/i,
+          /\bexec/i,
+          /\bspawn/i,
+          /\bglobal/i,
+          /\bFunction\b/i,
+          /\beval\b/i,
+          /import/i,
+          /mainModule/i,
+          /child_process/i,
+          /getPrototypeOf/i,
+          /setPrototypeOf/i,
+          /getOwnProperty/i,
+          /\\u/i,
+          /\\x/i,
+          /\+/,
+          /`/,
+          /\bReflect\b/i,
+          /\bProxy\b/i,
+          /\bString\b/i,
+          /\bBuffer\b/i,
+          /\batob\b/i,
+          /\bbtoa\b/i,
+          /\bRegExp\b/i,
+          /\bObject\b/i,
+          /\bArray\b/i,
+          /\bjoin\b/i,
+          /\bconcat\b/i,
+          /\breverse\b/i,
+          /\breduce\b/i,
+          /\bmap\b/i,
+          /\bfilter\b/i,
+          /\bslice\b/i,
+          /\bsplice\b/i,
+          /\bfromCharCode\b/i,
+          /\bfromCodePoint\b/i,
+          /\bunescape\b/i,
+          /\bdecode\b/i
+        ]
+
+        if (forbiddenPatterns.some(pattern => pattern.test(orderLinesData))) {
+          throw new Error('Blocked dangerous input!')
+        }
+
         const sandbox = { safeEval, orderLinesData }
         vm.createContext(sandbox)
         vm.runInContext('safeEval(orderLinesData)', sandbox, { timeout: 2000 })
